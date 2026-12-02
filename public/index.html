@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公路治超 · 超限判定演示台</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --fg: #1f2937; --muted: #6b7280; --line: #e5e7eb;
+    --brand: #1d4ed8; --brand-dark: #1e40af;
+    --ok-bg: #ecfdf5; --ok-fg: #065f46; --ok-border: #a7f3d0;
+    --bad-bg: #fef2f2; --bad-fg: #991b1b; --bad-border: #fecaca;
+    --warn-bg: #fffbeb; --warn-fg: #92400e; --warn-border: #fde68a;
+    --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+         background: var(--bg); color: var(--fg); line-height: 1.6; }
+  header { background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; padding: 20px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 6px 0 0; font-size: 13px; opacity: .85; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(380px, 5fr) minmax(420px, 7fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .wrap { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; box-shadow: 0 1px 2px rgba(16,24,40,.05); margin-bottom: 18px; }
+  .card h2 { font-size: 15px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .tag { font-size: 11px; font-weight: 500; color: var(--muted); background: #f3f4f6; border-radius: 999px; padding: 2px 8px; }
+  textarea { width: 100%; min-height: 420px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+             font-size: 12.5px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; resize: vertical;
+             color: #111827; background: #fbfdff; tab-size: 2; }
+  textarea:focus { outline: 2px solid #bfdbfe; border-color: var(--brand); }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--fg); padding: 8px 14px; font-size: 13px; transition: .15s; }
+  button:hover { border-color: var(--brand); color: var(--brand); }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; padding: 10px 22px; font-size: 14px; }
+  button.primary:hover { background: var(--brand-dark); color: #fff; }
+  button.primary:disabled { opacity: .6; cursor: wait; }
+  .sample-btn { font-size: 12.5px; padding: 6px 10px; }
+  .verdict { border-radius: 12px; padding: 18px 20px; border: 1px solid; margin-bottom: 16px; }
+  .verdict.pass { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-fg); }
+  .verdict.over { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-fg); }
+  .verdict.error { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-fg); }
+  .verdict .big { font-size: 26px; font-weight: 800; letter-spacing: 2px; }
+  .verdict .concl { margin-top: 6px; font-size: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; }
+  .metric .k { font-size: 12px; color: var(--muted); }
+  .metric .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .metric .v small { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .metric.hl { border-color: #fca5a5; background: #fff7f7; }
+  .metric.hl .v { color: var(--bad-fg); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: #f9fafb; color: #374151; font-weight: 600; font-size: 12px; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .table-scroll { overflow-x: auto; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-border); }
+  .pill.bad { background: var(--bad-bg); color: var(--bad-fg); border: 1px solid var(--bad-border); }
+  .pill.info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .violation { border-left: 4px solid #dc2626; background: #fff; border: 1px solid var(--line); border-left-width: 4px;
+               border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; font-size: 13.5px; }
+  .violation code { background: #f3f4f6; padding: 1px 6px; border-radius: 4px; font-size: 12px; color: #b91c1c; }
+  .warn-box { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-fg); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 8px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--brand); user-select: none; }
+  pre.raw { background: var(--code-bg); color: var(--code-fg); border-radius: 10px; padding: 14px; overflow-x: auto; font-size: 12px; max-height: 420px; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+  .basis { color: var(--muted); font-size: 11.5px; white-space: normal; min-width: 220px; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 12px 30px; }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>公路治超站 · 货车超限判定服务</h1>
+  <p>PHP 规则引擎 ｜ 轴组识别（单轴/双联轴/三联轴）· 总重与轴荷分档限值 · 驱动轴放宽 · 称重误差先扣除 · 最小卸载量测算 ｜ 限值按 62 号令与 GB 1589—2016 简化</p>
+</header>
+
+<div class="wrap">
+  <!-- 左：输入 -->
+  <section>
+    <div class="card">
+      <h2>称重数据输入 <span class="tag">POST /index.php</span></h2>
+      <div class="btns">
+        <button class="sample-btn" data-sample="A">示例A · 六轴总重超限</button>
+        <button class="sample-btn" data-sample="B">示例B · 三轴轴荷超限</button>
+        <button class="sample-btn" data-sample="C">示例C · 合规放行</button>
+        <button class="sample-btn" data-sample="D">示例D · 驱动轴放宽</button>
+      </div>
+      <textarea id="payload" spellcheck="false"></textarea>
+      <div class="btns" style="margin-bottom:0">
+        <button class="primary" id="runBtn">执行超限判定</button>
+        <button id="formatBtn">格式化 JSON</button>
+        <span class="muted" id="reqStatus"></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>判定口径说明</h2>
+      <div class="muted" style="line-height:1.9">
+        ① 每轴 <code>load_kg</code> 为台秤实测轴重，<code>wheelbase_mm</code> 为到下一相邻轴轴距；<br>
+        ② 相邻轴距 ≤ <code>tandem_gap_max_mm</code>（默认 1300mm）链式归并为双联轴/三联轴；<br>
+        ③ 判定前按 <code>error_rate</code>（默认 1%）扣除称重设备允许误差；<br>
+        ④ 总重限值按车型（truck 货车 / train 汽车列车）+ 轴数分档（18/25/31 与 27/36/43/49t）；<br>
+        ⑤ 轴荷限值：单轴双胎 10t、单驱动轴 11.5t、双联轴 18t、三联轴 24t；<br>
+        ⑥ 卸载量 = max(总重缺口, 各超限轴组缺口之和)，建议值向上取整到 0.1t。
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：结果 -->
+  <section>
+    <div id="resultArea">
+      <div class="card"><h2>判定结果</h2><p class="muted">在左侧载入示例或粘贴过称数据后点击「执行超限判定」。</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>本页面为演示台，判定逻辑全部由 <code>src/</code> 下 PHP 服务完成；生产部署请使用 Nginx + PHP-FPM。</footer>
+
+<script>
+const SAMPLES = {
+A: {
+  station: "示例治超站（演示数据）", plate: "京A·D1234", vehicle_type: "train",
+  note: "六轴半挂汽车列车：1转向单轴 + 双驱动联轴 + 挂车三联轴；总重超限、轴组均合格。",
+  axles: [
+    {index:1, load_kg:8300, wheelbase_mm:4200, tire:"dual", is_drive:false},
+    {index:2, load_kg:9000, wheelbase_mm:1300, tire:"dual", is_drive:true},
+    {index:3, load_kg:9000, wheelbase_mm:6800, tire:"dual", is_drive:true},
+    {index:4, load_kg:8200, wheelbase_mm:1300, tire:"dual", is_drive:false},
+    {index:5, load_kg:8000, wheelbase_mm:1300, tire:"dual", is_drive:false},
+    {index:6, load_kg:8000, wheelbase_mm:null, tire:"dual", is_drive:false}
+  ]
+},
+B: {
+  station: "示例治超站（演示数据）", plate: "冀B·88888", vehicle_type: "truck",
+  note: "三轴货车：1转向单轴 + 双驱动联轴；总重与双联轴同时超限。",
+  axles: [
+    {index:1, load_kg:7000, wheelbase_mm:4500, tire:"dual", is_drive:false},
+    {index:2, load_kg:9800, wheelbase_mm:1300, tire:"dual", is_drive:true},
+    {index:3, load_kg:9800, wheelbase_mm:null, tire:"dual", is_drive:true}
+  ]
+},
+C: {
+  station: "示例治超站（演示数据）", plate: "沪C·66666", vehicle_type: "train",
+  note: "六轴半挂列车，装载合规。",
+  axles: [
+    {index:1, load_kg:6200, wheelbase_mm:4200, tire:"dual", is_drive:false},
+    {index:2, load_kg:8600, wheelbase_mm:1300, tire:"dual", is_drive:true},
+    {index:3, load_kg:8400, wheelbase_mm:6800, tire:"dual", is_drive:true},
+    {index:4, load_kg:7800, wheelbase_mm:1300, tire:"dual", is_drive:false},
+    {index:5, load_kg:7700, wheelbase_mm:1300, tire:"dual", is_drive:false},
+    {index:6, load_kg:7700, wheelbase_mm:null, tire:"dual", is_drive:false}
+  ]
+},
+D: {
+  station: "示例治超站（演示数据）", plate: "粤A·77777", vehicle_type: "truck",
+  note: "二轴货车，后轴为单驱动轴：11.2t 按驱动轴放宽至 11.5t 后合格。",
+  axles: [
+    {index:1, load_kg:6000, wheelbase_mm:3800, tire:"dual", is_drive:false},
+    {index:2, load_kg:11200, wheelbase_mm:null, tire:"dual", is_drive:true}
+  ]
+}
+};
+
+const ta = document.getElementById('payload');
+ta.value = JSON.stringify(SAMPLES.A, null, 2);
+
+document.querySelectorAll('.sample-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    ta.value = JSON.stringify(SAMPLES[btn.dataset.sample], null, 2);
+    document.getElementById('reqStatus').textContent = '已载入示例 ' + btn.dataset.sample;
+  });
+});
+document.getElementById('formatBtn').addEventListener('click', () => {
+  try { ta.value = JSON.stringify(JSON.parse(ta.value), null, 2); }
+  catch (e) { alert('JSON 格式错误：' + e.message); }
+});
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t = kg => (kg/1000).toFixed(3);
+
+function renderError(err, status) {
+  const area = document.getElementById('resultArea');
+  let details = '';
+  if (err && err.errors && err.errors.length) {
+    details = '<ul style="margin:8px 0 0;padding-left:20px">' + err.errors.map(e => '<li>'+esc(e)+'</li>').join('') + '</ul>';
+  }
+  area.innerHTML = `
+    <div class="verdict error">
+      <div class="big">请求被拒绝（HTTP ${status}）</div>
+      <div class="concl">${esc(err && err.message ? err.message : '未知错误')} <span class="muted">[${esc(err && err.code)}]</span></div>
+      ${details}
+    </div>
+    <div class="card"><h2>请求原文</h2><pre class="raw">${esc(ta.value)}</pre></div>`;
+}
+
+function renderReport(r) {
+  const over = r.is_overload;
+  const u = r.min_unload;
+  const tt = r.total_mass;
+  const groupsRows = r.axle_groups.map(g => `
+    <tr>
+      <td><b>${esc(g.group_id)}</b><br><span class="muted">${esc(g.axle_range)}</span></td>
+      <td>${esc(g.kind_label)}</td>
+      <td>${esc(g.tire_label)}${g.drive_axle_count ? ` · 驱动×${g.drive_axle_count}` : ''}${g.drive_relaxed ? ' <span class="pill info">放宽</span>' : ''}</td>
+      <td class="num">${g.measured_tons}</td>
+      <td class="num">${g.allowance_tons !== undefined ? (g.allowance_kg/1000).toFixed(3) : '—'}</td>
+      <td class="num"><b>${g.judged_tons}</b></td>
+      <td class="num">${g.limit_tons}</td>
+      <td class="num">${g.violated ? `<span class="pill bad">超 ${g.excess_tons}</span>` : `<span class="pill ok">余 ${(g.margin_kg/1000).toFixed(3)}</span>`}</td>
+      <td class="basis">${esc(g.basis)}</td>
+    </tr>`).join('');
+
+  const violations = r.violations.length
+    ? r.violations.map(v => `<div class="violation"><code>${esc(v.code)}</code>　${esc(v.message)}</div>`).join('')
+    : '<div class="verdict pass" style="margin:0"><div class="concl">所有校核项均在限值内，无违规。</div></div>';
+
+  const warns = (r.warnings||[]).map(w => `<div class="warn-box">⚠ ${esc(w)}</div>`).join('');
+
+  const groupNeeds = u.group_needs.length
+    ? `<div class="muted" style="margin-top:8px">分轴位卸载需求：${u.group_needs.map(n => `${esc(n.group_id)} ${esc(n.group_label)} ≥ ${n.need_tons}t`).join('；')}</div>`
+    : '';
+
+  document.getElementById('resultArea').innerHTML = `
+    <div class="verdict ${over ? 'over' : 'pass'}">
+      <div class="big">${over ? '超 限 · OVERLOAD' : '合 格 · PASS'}</div>
+      <div class="concl">${esc(r.conclusion)}</div>
+    </div>
+
+    <div class="cards">
+      <div class="metric ${over && tt.violated ? 'hl' : ''}">
+        <div class="k">认定总重（扣误差后）</div>
+        <div class="v">${tt.judged_tons} <small>t / 限 ${tt.limit_tons}t</small></div>
+      </div>
+      <div class="metric ${over ? 'hl' : ''}">
+        <div class="k">至少卸载</div>
+        <div class="v">${u.required_tons} <small>t（${u.required_kg} kg）</small></div>
+      </div>
+      <div class="metric">
+        <div class="k">现场建议卸载</div>
+        <div class="v">${u.recommend_tons} <small>t（0.1t 取整）</small></div>
+      </div>
+      <div class="metric">
+        <div class="k">称重误差扣除</div>
+        <div class="v">${(r.scale_error.total_allowance_kg/1000).toFixed(3)} <small>t（${(r.scale_error.rate*100)}%）</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>违规项 <span class="tag">${r.violations.length} 项</span></h2>
+      ${violations}
+      ${warns}
+      ${groupNeeds}
+    </div>
+
+    <div class="card">
+      <h2>轴组校核明细 <span class="tag">${r.vehicle.vehicle_type_label} · ${r.vehicle.axle_count} 轴 · 阈值 ${r.vehicle.tandem_gap_max_mm}mm</span></h2>
+      <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th>轴组</th><th>类型</th><th>轮胎/驱动</th>
+          <th class="num">实测(t)</th><th class="num">扣误差(t)</th><th class="num">认定(t)</th>
+          <th class="num">限值(t)</th><th class="num">结果(t)</th><th>限值依据</th>
+        </tr></thead>
+        <tbody>${groupsRows}</tbody>
+      </table>
+      </div>
+      <p class="muted" style="margin-bottom:0">总重依据：${esc(tt.basis)}</p>
+    </div>
+
+    <div class="card">
+      <h2>完整 JSON 报告</h2>
+      <details open><summary>展开/收起</summary><pre class="raw">${esc(JSON.stringify(r, null, 2))}</pre></details>
+      <p class="muted" style="margin-bottom:0;margin-top:10px">${esc(r.disclaimer)}</p>
+    </div>`;
+}
+
+document.getElementById('runBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('runBtn');
+  const status = document.getElementById('reqStatus');
+  let payload;
+  try { payload = JSON.parse(ta.value); }
+  catch (e) { renderError({code:'BAD_JSON', message:'输入不是合法 JSON：' + e.message}, 400); return; }
+
+  btn.disabled = true; btn.textContent = '判定中…'; status.textContent = '请求已发送…';
+  try {
+    const resp = await fetch('index.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (!resp.ok || data.ok === false) {
+      renderError(data.error || {code:'HTTP_'+resp.status, message:'请求失败'}, resp.status);
+      status.textContent = '请求失败 HTTP ' + resp.status;
+    } else {
+      renderReport(data);
+      status.textContent = '判定完成：' + (data.is_overload ? '超限' : '合格') + '（规则 ' + data.rules_version + '）';
+      document.getElementById('resultArea').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  } catch (e) {
+    renderError({code:'NETWORK', message:'无法连接判定服务（请通过 php -S 启动 public 目录后访问本页）：' + e.message}, 0);
+    status.textContent = '网络错误';
+  } finally {
+    btn.disabled = false; btn.textContent = '执行超限判定';
+  }
+});
+</script>
+</body>
+</html>

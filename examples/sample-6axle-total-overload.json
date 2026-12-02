@@ -1,0 +1,14 @@
+{
+  "station": "示例治超站（演示数据）",
+  "plate": "京A·D1234",
+  "vehicle_type": "train",
+  "note": "六轴半挂汽车列车：1根转向单轴 + 2根驱动轴组成双联轴 + 挂车三联轴。总重超限、各轴组轴荷均未超。",
+  "axles": [
+    { "index": 1, "load_kg": 8300, "wheelbase_mm": 4200, "tire": "dual", "is_drive": false },
+    { "index": 2, "load_kg": 9000, "wheelbase_mm": 1300, "tire": "dual", "is_drive": true },
+    { "index": 3, "load_kg": 9000, "wheelbase_mm": 6800, "tire": "dual", "is_drive": true },
+    { "index": 4, "load_kg": 8200, "wheelbase_mm": 1300, "tire": "dual", "is_drive": false },
+    { "index": 5, "load_kg": 8000, "wheelbase_mm": 1300, "tire": "dual", "is_drive": false },
+    { "index": 6, "load_kg": 8000, "wheelbase_mm": null, "tire": "dual", "is_drive": false }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "station": "示例治超站（演示数据）",
+  "plate": "冀B·88888",
+  "vehicle_type": "truck",
+  "note": "三轴载货汽车：1根转向单轴 + 2根驱动轴组成双联轴。总重与双联轴轴荷同时超限，卸载量由轴组缺口控制。",
+  "axles": [
+    { "index": 1, "load_kg": 7000, "wheelbase_mm": 4500, "tire": "dual", "is_drive": false },
+    { "index": 2, "load_kg": 9800, "wheelbase_mm": 1300, "tire": "dual", "is_drive": true },
+    { "index": 3, "load_kg": 9800, "wheelbase_mm": null, "tire": "dual", "is_drive": true }
+  ]
+}

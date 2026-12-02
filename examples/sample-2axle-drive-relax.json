@@ -1,0 +1,10 @@
+{
+  "station": "示例治超站（演示数据）",
+  "plate": "粤A·77777",
+  "vehicle_type": "truck",
+  "note": "二轴货车，后轴为单驱动轴：实测轴重 11.2t，按普通单轴双胎限值 10t 会判轴荷超限；驱动轴按 GB1589 放宽至 11.5t 后合格。",
+  "axles": [
+    { "index": 1, "load_kg": 6000, "wheelbase_mm": 3800, "tire": "dual", "is_drive": false },
+    { "index": 2, "load_kg": 11200, "wheelbase_mm": null, "tire": "dual", "is_drive": true }
+  ]
+}

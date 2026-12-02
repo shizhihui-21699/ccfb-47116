@@ -1,0 +1,14 @@
+{
+  "station": "示例治超站（演示数据）",
+  "plate": "沪C·66666",
+  "vehicle_type": "train",
+  "note": "六轴半挂汽车列车，装载合规：扣除1%称重误差后总重 45.936t < 49t，各轴组轴荷均在限值内。",
+  "axles": [
+    { "index": 1, "load_kg": 6200, "wheelbase_mm": 4200, "tire": "dual", "is_drive": false },
+    { "index": 2, "load_kg": 8600, "wheelbase_mm": 1300, "tire": "dual", "is_drive": true },
+    { "index": 3, "load_kg": 8400, "wheelbase_mm": 6800, "tire": "dual", "is_drive": true },
+    { "index": 4, "load_kg": 7800, "wheelbase_mm": 1300, "tire": "dual", "is_drive": false },
+    { "index": 5, "load_kg": 7700, "wheelbase_mm": 1300, "tire": "dual", "is_drive": false },
+    { "index": 6, "load_kg": 7700, "wheelbase_mm": null, "tire": "dual", "is_drive": false }
+  ]
+}
